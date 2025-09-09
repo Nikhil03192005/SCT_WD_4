@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Game</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #2b6cb0, #1e3a8a);
+            color: #f1f5f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+
+        .container {
+            background-color: rgba(45, 55, 72, 0.9);
+            backdrop-filter: blur(10px);
+            padding: 2.5rem;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            width: 100%;
+            max-width: 700px;
+            border: 2px solid #4a5568;
+            transition: all 0.5s ease-in-out;
+        }
+
+        .card-animation {
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .option-button {
+            transition: all 0.2s ease-in-out, background-color 0.4s ease;
+        }
+
+        .option-button:hover:not(.correct):not(.incorrect) {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            background-color: #4a5568;
+        }
+
+        .option-button.correct {
+            background-color: #10b981;
+            color: white;
+            border-color: #059669;
+            transform: scale(1.02);
+            font-weight: 600;
+        }
+
+        .option-button.incorrect {
+            background-color: #ef4444;
+            color: white;
+            border-color: #dc2626;
+            transform: scale(1.02);
+            font-weight: 600;
+        }
+        
+        .correct-answer-highlight {
+            background-color: #1c563e;
+        }
+
+        .start-button {
+            transition: all 0.3s ease;
+        }
+
+        .start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="quiz-container" class="container">
+        <!-- Quiz content will be rendered here by JavaScript -->
+        <h1 class="text-4xl font-extrabold text-center mb-6 text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-indigo-500">
+            Tech Quiz Challenge
+        </h1>
+        <div id="welcome-screen" class="card-animation flex flex-col items-center justify-center text-center">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Welcome, Future Developer!</h2>
+            <p class="text-lg text-gray-400 mb-6 max-w-md">Put your knowledge to the test and see how well you know the fundamentals of web development. Good luck!</p>
+            <button id="start-btn" class="start-button bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-8 rounded-full shadow-lg">
+                Begin Quiz
+            </button>
+        </div>
+
+        <div id="quiz-content" class="hidden">
+            <div id="quiz-header" class="mb-6 text-center">
+                <p id="question-counter" class="text-gray-400 mb-2"></p>
+                <h2 id="question-text" class="text-2xl font-semibold text-white"></h2>
+            </div>
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Options will be rendered here -->
+            </div>
+            <div id="controls" class="mt-8 flex justify-between items-center">
+                <button id="next-btn" class="bg-gray-700 hover:bg-gray-600 text-gray-300 font-semibold py-2 px-6 rounded-lg transition-colors duration-200" style="display: none;">
+                    Next Question
+                </button>
+            </div>
+        </div>
+
+        <div id="result-screen" class="hidden card-animation flex flex-col items-center justify-center text-center">
+            <h2 class="text-2xl font-semibold mb-4 text-white">Quiz Complete!</h2>
+            <p id="score-text" class="text-lg text-gray-400 mb-6"></p>
+            <button id="restart-btn" class="start-button bg-purple-600 hover:bg-purple-700 text-white font-semibold py-3 px-8 rounded-full shadow-lg">
+                Play Again
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "What does HTML stand for?",
+                options: ["Hyper Text Markup Language", "Hyperlinks and Text Markup Language", "Home Tool Markup Language", "Hyper Tool Markup Language"],
+                answer: "Hyper Text Markup Language"
+            },
+            {
+                question: "What does CSS stand for?",
+                options: ["Creative Style Sheets", "Cascading Style Sheets", "Computer Style Sheets", "Colorful Style Sheets"],
+                answer: "Cascading Style Sheets"
+            },
+            {
+                question: "Which of the following is not a JavaScript framework?",
+                options: ["React", "Angular", "Vue", "Laravel"],
+                answer: "Laravel"
+            },
+            {
+                question: "What is the correct way to link an external JavaScript file?",
+                options: ["<script src='script.js'>", "<link rel='script' href='script.js'>", "<js href='script.js'>", "<script href='script.js'>"],
+                answer: "<script src='script.js'>"
+            },
+            {
+                question: "Which HTML tag is used to define an internal style sheet?",
+                options: ["<script>", "<style>", "<css>", "<link>"],
+                answer: "<style>"
+            },
+            {
+                question: "What is the primary function of JavaScript?",
+                options: ["To style webpages", "To define the structure of a webpage", "To add interactivity to a webpage", "To store data in a database"],
+                answer: "To add interactivity to a webpage"
+            },
+            {
+                question: "Which CSS property is used to change the text color of an element?",
+                options: ["color", "font-color", "text-color", "font-style"],
+                answer: "color"
+            },
+            {
+                question: "How do you declare a variable in JavaScript?",
+                options: ["variable myVar;", "v myVar;", "var myVar;", "declare myVar;"],
+                answer: "var myVar;"
+            },
+            {
+                question: "Which of these is a semantic HTML tag?",
+                options: ["<div>", "<span>", "<section>", "<b>"],
+                answer: "<section>"
+            },
+            {
+                question: "Which CSS property controls the spacing between lines of text?",
+                options: ["line-height", "text-spacing", "font-spacing", "letter-spacing"],
+                answer: "line-height"
+            }
+        ];
+
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const startButton = document.getElementById('start-btn');
+        const quizContent = document.getElementById('quiz-content');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextButton = document.getElementById('next-btn');
+        const resultScreen = document.getElementById('result-screen');
+        const scoreText = document.getElementById('score-text');
+        const restartButton = document.getElementById('restart-btn');
+        const questionCounter = document.getElementById('question-counter');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answerSelected = false;
+
+        startButton.addEventListener('click', startQuiz);
+        nextButton.addEventListener('click', showNextQuestion);
+        restartButton.addEventListener('click', restartQuiz);
+
+        // Fisher-Yates shuffle algorithm
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+        }
+
+        function startQuiz() {
+            shuffleArray(questions);
+            welcomeScreen.classList.add('hidden');
+            quizContent.classList.remove('hidden');
+            quizContent.classList.add('card-animation');
+            currentQuestionIndex = 0;
+            score = 0;
+            showQuestion();
+        }
+
+        function showQuestion() {
+            resetState();
+            const currentQuestion = questions[currentQuestionIndex];
+            questionCounter.textContent = `Question ${currentQuestionIndex + 1} of ${questions.length}`;
+            questionText.textContent = currentQuestion.question;
+
+            currentQuestion.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                button.classList.add('option-button', 'bg-gray-800', 'text-gray-200', 'font-medium', 'py-3', 'px-6', 'rounded-lg', 'border', 'border-gray-600', 'text-left');
+                optionsContainer.appendChild(button);
+
+                if (option === currentQuestion.answer) {
+                    button.dataset.correct = true;
+                }
+                button.addEventListener('click', selectAnswer);
+            });
+        }
+
+        function resetState() {
+            nextButton.style.display = 'none';
+            while (optionsContainer.firstChild) {
+                optionsContainer.removeChild(optionsContainer.firstChild);
+            }
+            answerSelected = false;
+        }
+
+        function selectAnswer(e) {
+            if (answerSelected) return;
+            answerSelected = true;
+
+            const selectedButton = e.target;
+            const isCorrect = selectedButton.dataset.correct === 'true';
+
+            if (isCorrect) {
+                selectedButton.classList.add('correct');
+                score++;
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+
+            Array.from(optionsContainer.children).forEach(button => {
+                button.disabled = true;
+                if (button.dataset.correct === 'true') {
+                    if (button !== selectedButton) {
+                        button.classList.add('correct-answer-highlight', 'text-white');
+                    }
+                }
+            });
+
+            nextButton.style.display = 'block';
+        }
+
+        function showNextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                showQuestion();
+            } else {
+                showResultScreen();
+            }
+        }
+
+        function showResultScreen() {
+            quizContent.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+            scoreText.textContent = `You scored ${score} out of ${questions.length}!`;
+        }
+
+        function restartQuiz() {
+            resultScreen.classList.add('hidden');
+            welcomeScreen.classList.remove('hidden');
+            welcomeScreen.classList.add('card-animation');
+        }
+    </script>
+</body>
+</html>
